@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}Заказ оформлен — Ателье{% endblock %}
+
+{% block content %}
+<div class="container confirm-page">
+  <div class="confirm-card">
+    <p class="confirm-badge">✓ Заказ принят</p>
+    <h1 class="confirm-title">Спасибо за заказ!</h1>
+    <p class="confirm-sub">
+      Заказ <strong>№{{ order.id }}</strong> оформлен. Подтверждение отправим на
+      <strong>{{ order.email }}</strong>.
+    </p>
+
+    <ul class="confirm-items">
+      {% for item in order.items.all %}
+        <li>
+          <span>{{ item.quantity }}× {{ item.product.name }}</span>
+          <span>{{ item.get_cost }}&nbsp;₽</span>
+        </li>
+      {% endfor %}
+    </ul>
+    <div class="summary-total"><span>Итого</span><span>{{ order.get_total_cost }}&nbsp;₽</span></div>
+
+    <a class="btn btn-primary" href="{% url 'shop:product_list' %}">Вернуться в каталог</a>
+  </div>
+</div>
+{% endblock %}

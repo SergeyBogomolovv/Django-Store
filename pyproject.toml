@@ -1,0 +1,37 @@
+[project]
+name = "django-store"
+version = "0.1.0"
+description = "Учебный интернет-магазин на Django (современный стек: uv, env-настройки, Order/OrderItem)"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "django>=6.0",
+    "django-environ>=0.12",
+    "pillow>=11.0",
+    "whitenoise>=6.8",
+    "python-slugify>=8.0",
+]
+
+[dependency-groups]
+dev = [
+    "ruff>=0.9",
+    "pytest>=8.3",
+    "pytest-django>=4.9",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "DJ", "B"]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings"
+python_files = ["tests.py", "test_*.py", "*_tests.py"]
+# Тесты идут с DEBUG=False, поэтому подключается WhiteNoise. Папки staticfiles
+# ещё нет (collectstatic не запускали) — глушим единственное безвредное warning.
+filterwarnings = ["ignore:No directory at:UserWarning"]

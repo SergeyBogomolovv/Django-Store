@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}{% if category %}{{ category.name }}{% else %}Каталог{% endif %} — Ателье{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="container hero-inner">
+    <p class="eyebrow">Коллекция&nbsp;2026</p>
+    <h1 class="hero-title">
+      {% if category %}{{ category.name }}{% else %}Вещи, <em>которые</em> радуют{% endif %}
+    </h1>
+    <p class="hero-sub">
+      {% if category %}Подборка в категории «{{ category.name }}».{% else %}Электроника, книги и одежда — отобранное вручную.{% endif %}
+    </p>
+  </div>
+</section>
+
+<div class="container catalog-layout">
+  <aside class="sidebar">
+    <p class="sidebar-title">Категории</p>
+    <ul class="cat-list">
+      <li>
+        <a class="cat-link{% if not category %} is-active{% endif %}" href="{% url 'shop:product_list' %}">
+          <span>Все товары</span>
+        </a>
+      </li>
+      {% for c in categories %}
+        <li>
+          <a class="cat-link{% if category.slug == c.slug %} is-active{% endif %}" href="{{ c.get_absolute_url }}">
+            <span>{{ c.name }}</span>
+            <span class="cat-count">{{ c.products.count }}</span>
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+  </aside>
+
+  <section class="catalog-main">
+    {% if products %}
+      <div class="product-grid">
+        {% for product in products %}
+          <article class="card" style="--i: {{ forloop.counter0 }}">
+            <a class="card-media" href="{{ product.get_absolute_url }}">
+              {% if product.image_src %}
+                <img src="{{ product.image_src }}" alt="{{ product.name }}" loading="lazy">
+              {% else %}
+                <span class="media-empty">нет фото</span>
+              {% endif %}
+              <span class="card-cat">{{ product.category.name }}</span>
+            </a>
+            <div class="card-body">
+              <h2 class="card-title"><a href="{{ product.get_absolute_url }}">{{ product.name }}</a></h2>
+              <div class="card-foot">
+                <span class="price">{{ product.price }}&nbsp;₽</span>
+                <form action="{% url 'shop:cart_add' product.id %}" method="post">
+                  {% csrf_token %}
+                  <input type="hidden" name="quantity" value="1">
+                  <button class="btn btn-add" type="submit">В&nbsp;корзину</button>
+                </form>
+              </div>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+
+      {% if page_obj.paginator.num_pages > 1 %}
+        <nav class="pagination">
+          {% if page_obj.has_previous %}
+            <a class="page-btn" href="{% querystring page=page_obj.previous_page_number %}">←</a>
+          {% else %}
+            <span class="page-btn is-disabled">←</span>
+          {% endif %}
+          <span class="page-info">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+          {% if page_obj.has_next %}
+            <a class="page-btn" href="{% querystring page=page_obj.next_page_number %}">→</a>
+          {% else %}
+            <span class="page-btn is-disabled">→</span>
+          {% endif %}
+        </nav>
+      {% endif %}
+    {% else %}
+      <p class="empty-note">Товаров пока нет.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

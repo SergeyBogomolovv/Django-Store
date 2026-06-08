@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}Корзина — Ателье{% endblock %}
+
+{% block content %}
+<div class="container cart-page">
+  <h1 class="page-h1">Корзина</h1>
+
+  {% if cart|length %}
+    <div class="cart-grid">
+      <div class="cart-items">
+        {% for item in cart %}
+          <div class="cart-row">
+            <a class="cart-thumb" href="{{ item.product.get_absolute_url }}">
+              {% if item.product.image_src %}
+                <img src="{{ item.product.image_src }}" alt="{{ item.product.name }}">
+              {% else %}
+                <span class="media-empty">—</span>
+              {% endif %}
+            </a>
+
+            <div class="cart-meta">
+              <a class="cart-name" href="{{ item.product.get_absolute_url }}">{{ item.product.name }}</a>
+              <span class="cart-unit">{{ item.price }}&nbsp;₽ за шт.</span>
+            </div>
+
+            <form class="qty-form" action="{% url 'shop:cart_add' item.product.id %}" method="post">
+              {% csrf_token %}
+              <input type="number" name="quantity" value="{{ item.quantity }}" min="1" max="20" aria-label="Количество">
+              <input type="hidden" name="override" value="True">
+              <button class="btn btn-ghost btn-sm" type="submit">Обновить</button>
+            </form>
+
+            <span class="cart-sum">{{ item.total_price }}&nbsp;₽</span>
+
+            <form action="{% url 'shop:cart_remove' item.product.id %}" method="post">
+              {% csrf_token %}
+              <button class="cart-remove" type="submit" title="Удалить" aria-label="Удалить">✕</button>
+            </form>
+          </div>
+        {% endfor %}
+      </div>
+
+      <aside class="cart-summary">
+        <h2 class="summary-h">Итого</h2>
+        <div class="summary-row"><span>Товары</span><span>{{ cart.get_total_price }}&nbsp;₽</span></div>
+        <div class="summary-row"><span>Доставка</span><span class="free">бесплатно</span></div>
+        <div class="summary-total"><span>К оплате</span><span>{{ cart.get_total_price }}&nbsp;₽</span></div>
+        <a class="btn btn-primary btn-block" href="{% url 'shop:order_create' %}">Оформить заказ</a>
+        <a class="back-link" href="{% url 'shop:product_list' %}">← Продолжить покупки</a>
+      </aside>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <p class="empty-emoji">🧺</p>
+      <p class="empty-text">В корзине пока пусто.</p>
+      <a class="btn btn-primary" href="{% url 'shop:product_list' %}">Перейти в каталог</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

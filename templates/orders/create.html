@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}Оформление заказа — Ателье{% endblock %}
+
+{% block content %}
+<div class="container checkout-page">
+  <h1 class="page-h1">Оформление заказа</h1>
+
+  <div class="checkout-grid">
+    <form class="checkout-form" method="post" novalidate>
+      {% csrf_token %}
+      <h2 class="form-h2">Данные доставки</h2>
+      {{ form.non_field_errors }}
+      <div class="field-grid">
+        {% for field in form %}
+          <div class="field{% if field.name == 'address' or field.name == 'email' %} field-wide{% endif %}">
+            {{ field.as_field_group }}
+          </div>
+        {% endfor %}
+      </div>
+      <button class="btn btn-primary btn-lg btn-block" type="submit">Подтвердить заказ</button>
+    </form>
+
+    <aside class="checkout-summary">
+      <h2 class="form-h2">Ваш заказ</h2>
+      <ul class="summary-items">
+        {% for item in cart %}
+          <li>
+            <span class="si-q">{{ item.quantity }}×</span>
+            <span class="si-n">{{ item.product.name }}</span>
+            <span class="si-p">{{ item.total_price }}&nbsp;₽</span>
+          </li>
+        {% endfor %}
+      </ul>
+      <div class="summary-total"><span>Итого</span><span>{{ cart.get_total_price }}&nbsp;₽</span></div>
+    </aside>
+  </div>
+</div>
+{% endblock %}

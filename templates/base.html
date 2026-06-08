@@ -1,0 +1,55 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Ателье — магазин{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;0,800;1,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+</head>
+<body>
+  <div class="topbar">Бесплатная доставка от 5&nbsp;000&nbsp;₽ · Возврат в течение 30 дней</div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="wordmark" href="{% url 'shop:product_list' %}">
+        <span class="wordmark-mark">✶</span>Ателье<span class="wordmark-dot">.</span>
+      </a>
+      <nav class="nav">
+        <a class="nav-link" href="{% url 'shop:product_list' %}">Каталог</a>
+        <a class="cart-pill" href="{% url 'shop:cart_detail' %}">
+          Корзина
+          {% with n=cart|length %}
+            <span class="cart-count{% if not n %} is-empty{% endif %}">{{ n }}</span>
+          {% endwith %}
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  {% if messages %}
+    <div class="container messages-wrap">
+      <ul class="messages">
+        {% for message in messages %}
+          <li class="alert alert-{{ message.tags }}">{{ message }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% endif %}
+
+  <main>{% block content %}{% endblock %}</main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <div class="wordmark wordmark-sm"><span class="wordmark-mark">✶</span>Ателье<span class="wordmark-dot">.</span></div>
+        <p class="footer-tagline">Электроника, книги и одежда с доставкой по всей России.</p>
+      </div>
+      <p class="footer-copy">© 2026 Ателье</p>
+    </div>
+  </footer>
+</body>
+</html>

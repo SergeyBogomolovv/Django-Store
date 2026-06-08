@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# Django
+*.log
+db.sqlite3
+db.sqlite3-journal
+/media/
+/staticfiles/
+
+# Окружение (секреты не коммитим — есть .env.example)
+.env
+
+# Инструменты
+.pytest_cache/
+.ruff_cache/
+
+# ОС/редакторы
+.DS_Store
+.idea/
+.vscode/

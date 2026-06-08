@@ -1,0 +1,79 @@
+from decimal import Decimal
+
+from django.conf import settings
+
+from .models import Product
+
+
+class Cart:
+    """Корзина покупок, которая хранится в сессии пользователя.
+
+    Данные лежат в request.session под ключом settings.CART_SESSION_ID
+    в виде {product_id: {"quantity": N, "price": "12.34"}}.
+    """
+
+    def __init__(self, request):
+        self.session = request.session
+        cart = self.session.get(settings.CART_SESSION_ID)
+        if cart is None:
+            # Создаём пустую корзину в сессии.
+            cart = self.session[settings.CART_SESSION_ID] = {}
+        self.cart = cart
+
+    def add(self, product, quantity=1, *, override_quantity=False):
+        """Добавить товар или обновить его количество."""
+        product_id = str(product.id)
+        if product_id not in self.cart:
+            self.cart[product_id] = {"quantity": 0, "price": str(product.price)}
+        if override_quantity:
+            self.cart[product_id]["quantity"] = quantity
+        else:
+            self.cart[product_id]["quantity"] += quantity
+        self.save()
+
+    def remove(self, product):
+        """Удалить товар из корзины."""
+        product_id = str(product.id)
+        if product_id in self.cart:
+            del self.cart[product_id]
+            self.save()
+
+    def save(self):
+        # Помечаем сессию как изменённую, чтобы Django её сохранил.
+        self.session.modified = True
+
+    def clear(self):
+        """Очистить корзину."""
+        del self.session[settings.CART_SESSION_ID]
+        self.save()
+
+    def __iter__(self):
+        """Перебор позиций корзины с подгрузкой объектов Product из БД.
+
+        Каждую позицию копируем, чтобы НЕ менять данные в сессии (иначе в неё
+        попадут Decimal/Product и она перестанет сериализоваться в JSON).
+        Товары, удалённые из БД, пропускаем — иначе шаблон упадёт с NoReverseMatch.
+        """
+        products = {
+            str(product.id): product for product in Product.objects.filter(id__in=self.cart.keys())
+        }
+        for product_id, entry in self.cart.items():
+            product = products.get(product_id)
+            if product is None:
+                continue  # товар удалён из БД
+            item = entry.copy()
+            item["product"] = product
+            item["price"] = Decimal(item["price"])
+            item["total_price"] = item["price"] * item["quantity"]
+            yield item
+
+    def __len__(self) -> int:
+        """Общее количество товаров в корзине."""
+        return sum(item["quantity"] for item in self.cart.values())
+
+    def get_total_price(self) -> Decimal:
+        """Итоговая стоимость корзины."""
+        return sum(
+            (Decimal(item["price"]) * item["quantity"] for item in self.cart.values()),
+            Decimal("0"),
+        )

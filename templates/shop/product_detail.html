@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}{{ product.name }} — Ателье{% endblock %}
+
+{% block content %}
+<div class="container detail">
+  <nav class="crumbs">
+    <a href="{% url 'shop:product_list' %}">Каталог</a>
+    <span>/</span>
+    <a href="{{ product.category.get_absolute_url }}">{{ product.category.name }}</a>
+    <span>/</span>
+    <span class="crumbs-current">{{ product.name }}</span>
+  </nav>
+
+  <div class="detail-grid">
+    <div class="detail-media">
+      {% if product.image_src %}
+        <img src="{{ product.image_src }}" alt="{{ product.name }}">
+      {% else %}
+        <span class="media-empty">нет фото</span>
+      {% endif %}
+    </div>
+
+    <div class="detail-info">
+      <p class="eyebrow">{{ product.category.name }}</p>
+      <h1 class="detail-title">{{ product.name }}</h1>
+      <p class="detail-price">{{ product.price }}&nbsp;₽</p>
+
+      <p class="stock {% if product.stock %}is-in{% else %}is-out{% endif %}">
+        <span class="dot"></span>
+        {% if product.stock %}В наличии — {{ product.stock }}&nbsp;шт.{% else %}Нет в наличии{% endif %}
+      </p>
+
+      {% if product.description %}
+        <div class="detail-desc">{{ product.description|linebreaks }}</div>
+      {% endif %}
+
+      <form class="add-form" action="{% url 'shop:cart_add' product.id %}" method="post">
+        {% csrf_token %}
+        <label class="qty-control">
+          <span>Кол-во</span>
+          {{ cart_product_form.quantity }}
+        </label>
+        {{ cart_product_form.override }}
+        <button class="btn btn-primary btn-lg" type="submit">Добавить в корзину</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
